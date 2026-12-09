@@ -2,27 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  IconoAgenda,
-  IconoAjustes,
-  IconoClientas,
-  IconoInicio,
-  IconoServicios,
-} from "./Iconos";
+import { IconoMas } from "./Iconos";
+import { ENLACES } from "./enlaces";
 
-const ENLACES = [
-  { href: "/", texto: "Inicio", Icono: IconoInicio, soloAdmin: false },
-  { href: "/agenda", texto: "Agenda", Icono: IconoAgenda, soloAdmin: false },
-  { href: "/clientas", texto: "Clientas", Icono: IconoClientas, soloAdmin: false },
-  { href: "/servicios", texto: "Servicios", Icono: IconoServicios, soloAdmin: false },
-  { href: "/ajustes", texto: "Ajustes", Icono: IconoAjustes, soloAdmin: true },
-];
+const MAS = { href: "/mas", texto: "Más", Icono: IconoMas, soloAdmin: true, principal: true };
 
-function useEnlaces(esAdmin: boolean) {
+function useEnlaces(esAdmin: boolean, movil = false) {
   const ruta = usePathname();
-  return ENLACES.filter((e) => esAdmin || !e.soloAdmin).map((e) => ({
+  const lista = movil ? [...ENLACES.filter((e) => e.principal), ...(esAdmin ? [MAS] : [])] : ENLACES;
+  return lista.filter((e) => esAdmin || !e.soloAdmin).map((e) => ({
     ...e,
-    activo: e.href === "/" ? ruta === "/" : ruta.startsWith(e.href),
+    activo:
+      e.href === "/"
+        ? ruta === "/"
+        : e.href === "/mas"
+          ? ENLACES.some((x) => !x.principal && ruta.startsWith(x.href)) || ruta.startsWith("/mas")
+          : ruta.startsWith(e.href),
   }));
 }
 
@@ -51,7 +46,7 @@ export function MenuLateral({ esAdmin }: { esAdmin: boolean }) {
 
 /** Menú inferior (móvil). */
 export function MenuInferior({ esAdmin }: { esAdmin: boolean }) {
-  const enlaces = useEnlaces(esAdmin);
+  const enlaces = useEnlaces(esAdmin, true);
   return (
     <nav className="fixed inset-x-0 bottom-0 z-40 border-t border-beige bg-marfil/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden">
       <ul className="flex justify-around">

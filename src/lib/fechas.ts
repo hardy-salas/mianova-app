@@ -106,3 +106,15 @@ export function horaAMinutos(hora: string) {
   const [h, m] = hora.split(":").map(Number);
   return h * 60 + m;
 }
+
+/** "aaaa-mm" + n meses. */
+export function sumarMeses(mes: string, n: number) {
+  const [a, m] = mes.split("-").map(Number);
+  const d = new Date(Date.UTC(a, m - 1 + n, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** Rango [inicio, fin) en Date para un mes "aaaa-mm" de Lima. */
+export function rangoMes(mes: string) {
+  return { desde: limaADate(`${mes}-01`), hasta: limaADate(`${sumarMeses(mes, 1)}-01`) };
+}

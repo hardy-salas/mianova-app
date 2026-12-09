@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { exigirSesion } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { diaISO, fechaCorta, fechaLarga, horaCorta, isoADmy, limaADate, saludo, sumarDias } from "@/lib/fechas";
+import { rangoMes, diaISO, fechaCorta, fechaLarga, horaCorta, isoADmy, limaADate, saludo, sumarDias } from "@/lib/fechas";
 import { mensajeRecordatorio } from "@/lib/agenda";
-import type { EstadoCita } from "@/lib/formato";
+import { type EstadoCita, soles } from "@/lib/formato";
 import { Encabezado } from "@/components/Encabezado";
 import { BotonWhatsApp, Insignia } from "@/components/ui";
 
@@ -93,6 +93,14 @@ export default async function Inicio() {
     .filter((c) => c.fecha_nacimiento.slice(5, 7) === mes)
     .sort((a, b) => a.fecha_nacimiento.slice(8).localeCompare(b.fecha_nacimiento.slice(8)));
 
+  // Ingresos del mes: solo se consultan para Hardy (y la base de datos no se los daría a la empleada)
+  let ingresosMes = 0;
+  if (perfil.rol === "admin") {
+    const { desde, hasta } = rangoMes(hoy.slice(0, 7));
+    const { data: pagos } = await supabase.from("pagos").select("importe").gte("fecha", desde.toISOString()).lt("fecha", hasta.toISOString());
+    ingresosMes = (pagos ?? []).reduce((s, p) => s + Number(p.importe), 0);
+  }
+
   return (
     <>
       <Encabezado
@@ -145,8 +153,10 @@ export default async function Inicio() {
         {/* Solo se genera en el servidor para Hardy: la empleada nunca recibe este bloque */}
         {perfil.rol === "admin" && (
           <Tarjeta titulo="Resumen del mes · solo tú lo ves" oscura>
-            <p className="titulo text-2xl">Ingresos, gastos y beneficio</p>
-            <p className="mt-2 text-marfil/80">Llegará con los cobros y los gastos.</p>
+            <p className="etiqueta !text-[0.65rem] text-marfil/70">Cobrado este mes</p>
+            <p className="titulo text-4xl">{soles(ingresosMes)}</p>
+            <p className="mt-2 text-marfil/80">Los gastos y el beneficio llegarán con la siguiente fase.</p>
+            <Link href="/cobros" className="mt-3 inline-block text-brillo underline">Ver cobros</Link>
           </Tarjeta>
         )}
       </div>

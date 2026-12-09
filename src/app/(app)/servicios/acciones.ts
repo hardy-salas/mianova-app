@@ -44,3 +44,27 @@ export async function guardarServicio(_p: Resultado, f: FormData): Promise<Resul
   revalidatePath("/servicios");
   redirect("/servicios");
 }
+
+export async function guardarBonoTipo(_p: Resultado, f: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const id = String(f.get("id") ?? "") || null;
+  const nombre = String(f.get("nombre") ?? "").trim();
+  const servicio_id = String(f.get("servicio_id") ?? "") || null;
+  const sesiones = Number(f.get("sesiones"));
+  const precio = Number(String(f.get("precio") ?? "").replace(",", "."));
+  const validezTexto = String(f.get("validez_meses") ?? "").trim();
+  const meses = validezTexto ? Number(validezTexto) : null;
+  const activo = f.get("activo") === "on";
+  if (!nombre) return { error: "Escribe el nombre del bono." };
+  if (!Number.isInteger(sesiones) || sesiones < 1 || sesiones > 100) return { error: "Número de sesiones entre 1 y 100." };
+  if (!Number.isFinite(precio) || precio < 0) return { error: "Escribe un precio válido." };
+  if (meses !== null && (!Number.isInteger(meses) || meses < 1 || meses > 60)) return { error: "La caducidad va de 1 a 60 meses (o vacía)." };
+  const datos = { nombre, servicio_id, sesiones, precio, validez_dias: meses ? meses * 30 : null, activo };
+  const supabase = await crearClienteServidor();
+  const { error } = id
+    ? await supabase.from("bonos_tipos").update(datos).eq("id", id)
+    : await supabase.from("bonos_tipos").insert(datos);
+  if (error) return { error: error.message };
+  revalidatePath("/servicios");
+  redirect("/servicios");
+}

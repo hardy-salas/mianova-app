@@ -46,3 +46,23 @@ export const IconoSalir = ({ className }: P) => (
     <path d="M10 8l-4 4 4 4M6 12h10" />
   </svg>
 );
+export const IconoCobros = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="8.5" />
+    <path d="M14.5 9.2c-.5-.8-1.4-1.2-2.5-1.2-1.5 0-2.5.8-2.5 1.9 0 2.7 5.2 1.4 5.2 4.2 0 1.1-1.1 1.9-2.7 1.9-1.2 0-2.2-.5-2.7-1.3M12 6.5V8M12 16v1.5" />
+  </svg>
+);
+export const IconoPresupuestos = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M7 3.5h7l4 4v13H7a1.5 1.5 0 0 1-1.5-1.5V5A1.5 1.5 0 0 1 7 3.5Z" />
+    <path d="M14 3.5v4h4M9 12h6M9 15.5h6" />
+  </svg>
+);
+export const IconoMas = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="8.5" cy="12" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="12" cy="12" r=".9" fill="currentColor" stroke="none" />
+    <circle cx="15.5" cy="12" r=".9" fill="currentColor" stroke="none" />
+  </svg>
+);

@@ -8,6 +8,10 @@ import { Encabezado } from "@/components/Encabezado";
 import { AvisoContraindicaciones, BotonWhatsApp, Insignia, Vacio } from "@/components/ui";
 import { SubirArchivo } from "@/components/SubirArchivo";
 import { FormSesion } from "./FormSesion";
+import { FormVenderBono } from "./FormVenderBono";
+import { FormCobro } from "@/components/FormCobro";
+import { bonosDeClienta, obtenerMetodos } from "@/lib/cobros";
+import { soles } from "@/lib/formato";
 import { BotonBorrarClienta } from "./BotonBorrar";
 
 export const metadata = { title: "Ficha · Mía Nova" };
@@ -37,6 +41,12 @@ export default async function FichaClienta({ params }: PageProps<"/clientas/[id]
     supabase.from("citas").select("id, inicio, estado, servicios(nombre)").eq("clienta_id", id).order("inicio", { ascending: false }).limit(20),
     supabase.from("servicios").select("id, nombre").eq("activo", true).order("nombre"),
   ]);
+  const [bonos, metodos, { data: tipos }] = await Promise.all([
+    bonosDeClienta(id),
+    obtenerMetodos(),
+    supabase.from("bonos_tipos").select("id, nombre, sesiones, precio").eq("activo", true).order("nombre"),
+  ]);
+  const nombresMetodos = metodos.filter((m) => m.activo).map((m) => m.nombre);
 
   const documentos = (docs ?? []) as Doc[];
   const urls = new Map<string, string>();
@@ -60,6 +70,9 @@ export default async function FichaClienta({ params }: PageProps<"/clientas/[id]
         <BotonWhatsApp telefono={c.telefono} mensaje={`Hola ${nombre} ✨ Te escribimos de Mía Nova. `} />
         <Link href={`/agenda/nueva?clienta=${c.id}`} className="boton-principal">+ Nueva cita</Link>
         <Link href={`/clientas/${c.id}/editar`} className="boton-secundario">Editar ficha</Link>
+        {perfil.rol === "admin" && (
+          <Link href={`/presupuestos/nuevo?clienta=${c.id}`} className="boton-secundario">Presupuesto</Link>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -132,6 +145,48 @@ export default async function FichaClienta({ params }: PageProps<"/clientas/[id]
           )}
         </section>
       </div>
+
+      <section className="tarjeta mt-6 p-6">
+        <h2 className="titulo mb-4 text-2xl">Bonos</h2>
+        {bonos.length === 0 && <p className="mb-4 text-taupe">No tiene bonos.</p>}
+        <div className="mb-4 space-y-4">
+          {bonos.map((b) => (
+            <article key={b.id} className={`rounded-2xl border p-4 ${b.activo ? "border-bronce/40" : "border-beige opacity-70"}`}>
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <p className="titulo text-xl">{b.nombre}</p>
+                <p className="text-sm text-taupe">
+                  Comprado el {isoADmy(b.fecha_compra)}{b.caduca ? ` · ${b.caducado ? "caducó" : "caduca"} el ${isoADmy(b.caduca)}` : ""}
+                </p>
+              </div>
+              <div className="mt-3 flex flex-wrap gap-1.5" aria-label={`${b.realizadas} realizadas, ${b.reservadas} reservadas, ${b.restantes} libres`}>
+                {Array.from({ length: b.sesiones }, (_, i) => (
+                  <span
+                    key={i}
+                    className={`h-4 w-4 rounded-full border ${
+                      i < b.realizadas ? "border-bronce bg-bronce" : i < b.realizadas + b.reservadas ? "border-bronce bg-brillo" : "border-topo"
+                    }`}
+                  />
+                ))}
+              </div>
+              <p className="mt-2 text-sm">
+                {b.realizadas} hechas · {b.reservadas} reservadas · <strong>quedan {b.restantes}</strong>
+              </p>
+              {b.pendiente > 0 ? (
+                <div className="mt-3">
+                  <p className="mb-2 text-alerta">Falta por cobrar: {soles(b.pendiente)}</p>
+                  <FormCobro clientaId={c.id} bonoId={b.id} pendiente={b.pendiente} metodos={nombresMetodos} />
+                </div>
+              ) : (
+                <p className="mt-2 text-sm text-[#4f5d43]">Pagado ✓</p>
+              )}
+            </article>
+          ))}
+        </div>
+        <FormVenderBono
+          clientaId={c.id}
+          tipos={(tipos ?? []).map((t) => ({ id: t.id, texto: `${t.nombre} · ${t.sesiones} sesiones · ${soles(t.precio)}` }))}
+        />
+      </section>
 
       <section className="tarjeta mt-6 p-6">
         <h2 className="titulo mb-1 text-2xl">Historial de sesiones</h2>

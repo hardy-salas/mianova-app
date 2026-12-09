@@ -54,3 +54,9 @@ export const ESTADOS_CITA = {
   no_asistio: { texto: "No asistió", clase: "bg-alerta/15 text-alerta" },
 } as const;
 export type EstadoCita = keyof typeof ESTADOS_CITA;
+
+export const ESTADOS_PRESUPUESTO: Record<string, { texto: string; clase: string }> = {
+  pendiente: { texto: "Pendiente", clase: "bg-brillo/50 text-cacao" },
+  aceptado: { texto: "Aceptado", clase: "bg-salvia/20 text-[#4f5d43]" },
+  rechazado: { texto: "Rechazado", clase: "bg-beige text-taupe" },
+};

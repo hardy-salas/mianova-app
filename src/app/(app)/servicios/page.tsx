@@ -26,6 +26,12 @@ export default async function Servicios() {
     c?.forEach((x) => costes.set(x.servicio_id, Number(x.coste_productos)));
   }
 
+  const { data: tiposBono } = await supabase
+    .from("bonos_tipos")
+    .select("id, nombre, sesiones, precio, validez_dias, activo, servicios(nombre)")
+    .order("nombre");
+  const bonosCatalogo = (tiposBono ?? []).filter((b) => esAdmin || b.activo);
+
   return (
     <>
       <Encabezado etiqueta="Catálogo" titulo="Servicios" texto="Tratamientos faciales y corporales con su duración y precio." />
@@ -72,6 +78,39 @@ export default async function Servicios() {
           </section>
         );
       })}
+      <section className="mb-8">
+        <h2 className="etiqueta mb-3 text-bronce">Bonos y paquetes</h2>
+        {esAdmin && <Link href="/servicios/bonos/nuevo" className="boton-secundario mb-4 inline-block">+ Añadir bono</Link>}
+        {bonosCatalogo.length === 0 ? (
+          <p className="text-taupe">Todavía no hay bonos.</p>
+        ) : (
+          <ul className="grid gap-4 md:grid-cols-2">
+            {bonosCatalogo.map((b) => {
+              const serv = (b.servicios as unknown as { nombre: string } | null)?.nombre;
+              return (
+                <li key={b.id} className={`tarjeta p-5 ${b.activo ? "" : "opacity-60"}`}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="titulo text-2xl">{b.nombre}</p>
+                      <p className="text-sm text-taupe">
+                        {b.sesiones} sesiones{serv ? ` de ${serv}` : ""}
+                        {b.validez_dias ? ` · caduca a los ${Math.round(b.validez_dias / 30)} meses` : ""}
+                        {b.activo ? "" : " · no disponible"}
+                      </p>
+                    </div>
+                    <p className="titulo whitespace-nowrap text-2xl text-bronce">{soles(b.precio)}</p>
+                  </div>
+                  {esAdmin && (
+                    <div className="mt-4 border-t border-beige pt-3 text-right text-sm">
+                      <Link href={`/servicios/bonos/${b.id}`} className="text-bronce underline">Editar</Link>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
     </>
   );
 }
