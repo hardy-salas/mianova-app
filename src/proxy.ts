@@ -9,6 +9,20 @@ const RUTAS_PUBLICAS = ["/entrar", "/configuracion-inicial"];
  * La seguridad de verdad está en la base de datos (RLS); esto es comodidad.
  */
 export async function proxy(request: NextRequest) {
+  const faltan = [
+    ["NEXT_PUBLIC_SUPABASE_URL", process.env.NEXT_PUBLIC_SUPABASE_URL],
+    ["NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY", process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY],
+    ["SUPABASE_SECRET_KEY", process.env.SUPABASE_SECRET_KEY],
+  ]
+    .filter(([, valor]) => !valor || !valor.trim())
+    .map(([nombre]) => nombre);
+  if (faltan.length) {
+    return new NextResponse(
+      `Falta configurar en Vercel (Settings > Environment Variables): ${faltan.join(", ")}`,
+      { status: 500, headers: { "content-type": "text/plain; charset=utf-8" } },
+    );
+  }
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
