@@ -182,6 +182,7 @@ end $$;
 
 -- Borrar clientas: solo Hardy
 drop policy if exists "clientas: equipo" on public.clientas;
+drop policy if exists "clientas: leer y editar" on public.clientas;
 create policy "clientas: leer y editar" on public.clientas for select to authenticated
   using (public.es_usuaria_activa());
 drop policy if exists "clientas: crear" on public.clientas;
