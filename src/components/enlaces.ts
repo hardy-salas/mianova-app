@@ -2,7 +2,10 @@ import {
   IconoAgenda,
   IconoAjustes,
   IconoClientas,
+  IconoBalances,
+  IconoCalculadora,
   IconoCobros,
+  IconoGastos,
   IconoInicio,
   IconoPresupuestos,
   IconoServicios,
@@ -16,6 +19,9 @@ export const ENLACES = [
   { href: "/servicios", texto: "Servicios", Icono: IconoServicios, soloAdmin: false, principal: true },
   { href: "/cobros", texto: "Cobros", Icono: IconoCobros, soloAdmin: true, principal: false },
   { href: "/presupuestos", texto: "Presupuestos", Icono: IconoPresupuestos, soloAdmin: true, principal: false },
+  { href: "/gastos", texto: "Gastos", Icono: IconoGastos, soloAdmin: true, principal: false },
+  { href: "/balances", texto: "Balances", Icono: IconoBalances, soloAdmin: true, principal: false },
+  { href: "/calculadora", texto: "Calculadora", Icono: IconoCalculadora, soloAdmin: true, principal: false },
   { href: "/ajustes", texto: "Ajustes", Icono: IconoAjustes, soloAdmin: true, principal: false },
 ];
 

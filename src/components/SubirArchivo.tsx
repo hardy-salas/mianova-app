@@ -6,7 +6,7 @@ import { crearClienteNavegador } from "@/lib/supabase/client";
 import { registrarDocumento } from "@/app/(app)/clientas/acciones";
 
 /** Reduce una foto a un tamaño razonable antes de subirla (ahorra espacio y datos). */
-async function comprimir(archivo: File): Promise<Blob> {
+export async function comprimir(archivo: File): Promise<Blob> {
   if (!archivo.type.startsWith("image/")) return archivo;
   const bitmap = await createImageBitmap(archivo).catch(() => null);
   if (!bitmap) return archivo;

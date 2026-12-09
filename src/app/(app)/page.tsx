@@ -95,10 +95,16 @@ export default async function Inicio() {
 
   // Ingresos del mes: solo se consultan para Hardy (y la base de datos no se los daría a la empleada)
   let ingresosMes = 0;
+  let gastosMes = 0;
   if (perfil.rol === "admin") {
-    const { desde, hasta } = rangoMes(hoy.slice(0, 7));
-    const { data: pagos } = await supabase.from("pagos").select("importe").gte("fecha", desde.toISOString()).lt("fecha", hasta.toISOString());
+    const mes = hoy.slice(0, 7);
+    const { desde, hasta } = rangoMes(mes);
+    const [{ data: pagos }, { data: gastos }] = await Promise.all([
+      supabase.from("pagos").select("importe").gte("fecha", desde.toISOString()).lt("fecha", hasta.toISOString()),
+      supabase.from("gastos").select("importe").gte("fecha", `${mes}-01`).lt("fecha", diaISO(hasta)),
+    ]);
     ingresosMes = (pagos ?? []).reduce((s, p) => s + Number(p.importe), 0);
+    gastosMes = (gastos ?? []).reduce((s, g) => s + Number(g.importe), 0);
   }
 
   return (
@@ -153,10 +159,12 @@ export default async function Inicio() {
         {/* Solo se genera en el servidor para Hardy: la empleada nunca recibe este bloque */}
         {perfil.rol === "admin" && (
           <Tarjeta titulo="Resumen del mes · solo tú lo ves" oscura>
-            <p className="etiqueta !text-[0.65rem] text-marfil/70">Cobrado este mes</p>
-            <p className="titulo text-4xl">{soles(ingresosMes)}</p>
-            <p className="mt-2 text-marfil/80">Los gastos y el beneficio llegarán con la siguiente fase.</p>
-            <Link href="/cobros" className="mt-3 inline-block text-brillo underline">Ver cobros</Link>
+            <dl className="grid grid-cols-3 gap-3">
+              <div><dt className="etiqueta !text-[0.6rem] text-marfil/70">Ingresos</dt><dd className="titulo text-2xl">{soles(ingresosMes)}</dd></div>
+              <div><dt className="etiqueta !text-[0.6rem] text-marfil/70">Gastos</dt><dd className="titulo text-2xl">{soles(gastosMes)}</dd></div>
+              <div><dt className="etiqueta !text-[0.6rem] text-marfil/70">Beneficio</dt><dd className="titulo text-2xl text-brillo">{soles(ingresosMes - gastosMes)}</dd></div>
+            </dl>
+            <Link href="/balances" className="mt-4 inline-block text-brillo underline">Ver balances</Link>
           </Tarjeta>
         )}
       </div>
