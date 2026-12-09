@@ -1,0 +1,119 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta oficial de Mía Nova (concepto Eclipse) */
+  --color-marfil: #f5f1eb;
+  --color-beige: #ddd4c8;
+  --color-topo: #b3a89a;
+  --color-bronce: #a8844f;
+  --color-bronce-oscuro: #8f6f40;
+  --color-taupe: #8b7b68;
+  --color-cacao: #4a3a2c;
+  --color-negro: #1e1e1e;
+  --color-brillo: #e9d3a8;
+  --color-salvia: #8e9c7e;
+  --color-alerta: #a14b3c;
+
+  --font-titulo: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-jost), "Jost", system-ui, sans-serif;
+
+  --shadow-halo: 0 8px 30px -10px rgb(233 211 168 / 0.9), 0 2px 8px -4px rgb(74 58 44 / 0.15);
+  --radius-suave: 1.5rem;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background: var(--color-marfil);
+  color: var(--color-cacao);
+  font-family: var(--font-sans);
+}
+
+/* Etiquetas en mayúsculas espaciadas, como "ESTÉTICA AVANZADA" */
+.etiqueta {
+  text-transform: uppercase;
+  letter-spacing: 0.22em;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.titulo {
+  font-family: var(--font-titulo);
+  font-weight: 500;
+}
+
+/* Halo de luz cálida, como el LED de la pared de la cabina */
+.halo {
+  box-shadow: var(--shadow-halo);
+}
+
+.boton-principal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0 1.75rem;
+  border-radius: 999px;
+  background: var(--color-bronce);
+  color: var(--color-marfil);
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  font-size: 0.85rem;
+  transition: background 0.2s, box-shadow 0.2s;
+  box-shadow: 0 6px 20px -8px rgb(168 132 79 / 0.8);
+}
+.boton-principal:hover { background: var(--color-bronce-oscuro); }
+.boton-principal:disabled { opacity: 0.6; }
+
+.boton-secundario {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  border: 1px solid var(--color-topo);
+  color: var(--color-cacao);
+  font-size: 0.95rem;
+  background: transparent;
+}
+.boton-secundario:hover { border-color: var(--color-bronce); color: var(--color-bronce-oscuro); }
+
+.campo {
+  width: 100%;
+  min-height: 3.25rem;
+  padding: 0 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--color-beige);
+  background: #fffdf9;
+  color: var(--color-cacao);
+  font-size: 1.05rem;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.campo:focus {
+  border-color: var(--color-bronce);
+  box-shadow: 0 0 0 4px rgb(233 211 168 / 0.6);
+}
+
+.tarjeta {
+  background: #fbf8f3;
+  border: 1px solid rgb(221 212 200 / 0.8);
+  border-radius: var(--radius-suave);
+  box-shadow: var(--shadow-halo);
+}
+
+/* Marca de agua: el círculo abierto del logo, muy suave */
+.marca-agua {
+  position: fixed;
+  pointer-events: none;
+  opacity: 0.07;
+  color: var(--color-bronce);
+}
+
+@keyframes girar { to { transform: rotate(360deg); } }
+.cargando { animation: girar 1.6s linear infinite; }

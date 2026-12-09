@@ -1,0 +1,59 @@
+import { exigirAdmin, obtenerMinutosInactividad, type Perfil } from "@/lib/auth";
+import { crearClienteServidor } from "@/lib/supabase/server";
+import { fechaCorta } from "@/lib/fechas";
+import { Encabezado } from "@/components/Encabezado";
+import { AccionesUsuaria, FormularioEmpleada, FormularioInactividad } from "./Formularios";
+
+export const metadata = { title: "Ajustes · Mía Nova" };
+
+export default async function Ajustes() {
+  const yo = await exigirAdmin();
+  const supabase = await crearClienteServidor();
+  const { data } = await supabase
+    .from("perfiles")
+    .select("id, usuario, nombre, rol, activa, creado_en")
+    .order("creado_en");
+  const usuarias = (data ?? []) as (Perfil & { creado_en: string })[];
+  const minutos = await obtenerMinutosInactividad();
+
+  return (
+    <>
+      <Encabezado etiqueta="Solo tú ves esta sección" titulo="Ajustes" />
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Usuarias</h2>
+        <p className="mt-1 text-taupe">Quién puede entrar en la app.</p>
+        <ul className="mt-5 divide-y divide-beige">
+          {usuarias.map((u) => (
+            <li key={u.id} className="flex flex-col gap-3 py-4 md:flex-row md:items-start md:justify-between">
+              <div>
+                <p className="text-lg">
+                  {u.nombre}{" "}
+                  <span className={`ml-2 rounded-full px-3 py-1 text-xs uppercase tracking-widest ${u.activa ? "bg-salvia/20 text-[#5d6b4f]" : "bg-beige text-taupe"}`}>
+                    {u.activa ? "Activa" : "Desactivada"}
+                  </span>
+                </p>
+                <p className="text-sm text-taupe">
+                  Usuario: {u.usuario} · {u.rol === "admin" ? "Administradora" : "Empleada"} · desde {fechaCorta(new Date(u.creado_en))}
+                </p>
+              </div>
+              {u.id !== yo.id && <AccionesUsuaria id={u.id} nombre={u.nombre} activa={u.activa} />}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-6 border-t border-beige pt-6">
+          <h3 className="etiqueta mb-4 text-bronce">Nueva empleada</h3>
+          <FormularioEmpleada />
+        </div>
+      </section>
+
+      <section className="tarjeta p-6">
+        <h2 className="titulo text-2xl">Cierre automático</h2>
+        <p className="mt-1 mb-5 text-taupe">
+          Si nadie toca la pantalla durante este tiempo, la app cierra la sesión sola.
+        </p>
+        <FormularioInactividad minutos={minutos} />
+      </section>
+    </>
+  );
+}
