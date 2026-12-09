@@ -1,4 +1,5 @@
 import { exigirSesion, obtenerMinutosInactividad } from "@/lib/auth";
+import Link from "next/link";
 import { Simbolo } from "@/components/Logo";
 import { BotonSalir } from "@/components/BotonSalir";
 import { CierreAutomatico } from "@/components/CierreAutomatico";
@@ -31,12 +32,12 @@ export default async function LayoutApp({ children }: LayoutProps<"/">) {
         <header className="sticky top-0 z-30 flex items-center justify-between gap-4 border-b border-beige/70 bg-marfil/90 px-5 pb-3 pt-[max(0.75rem,env(safe-area-inset-top))] backdrop-blur">
           <div className="flex items-center gap-3">
             <Simbolo className="h-9 w-9 text-bronce md:hidden" />
-            <div>
+            <Link href="/mi-cuenta" title="Mi cuenta">
               <p className="etiqueta !text-[0.65rem] text-taupe">
                 {esAdmin ? "Administradora" : "Equipo"}
               </p>
               <p className="titulo text-xl leading-tight">{perfil.nombre}</p>
-            </div>
+            </Link>
           </div>
           <BotonSalir />
         </header>

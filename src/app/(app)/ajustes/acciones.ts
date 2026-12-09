@@ -78,3 +78,67 @@ export async function guardarInactividad(_p: Resultado, formData: FormData): Pro
   revalidatePath("/", "layout");
   return { ok: `Guardado. La sesión se cerrará tras ${minutos} minutos sin uso.` };
 }
+
+const HORA = /^([01]\d|2[0-3]):[0-5]\d$/;
+
+export async function guardarHorario(_p: Resultado, formData: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const filas = [];
+  for (let d = 0; d < 7; d++) {
+    const abierto = formData.get(`abierto_${d}`) === "on";
+    const abre = String(formData.get(`abre_${d}`) ?? "09:00");
+    const cierra = String(formData.get(`cierra_${d}`) ?? "19:00");
+    const di = String(formData.get(`di_${d}`) ?? "");
+    const df = String(formData.get(`df_${d}`) ?? "");
+    if (!HORA.test(abre) || !HORA.test(cierra)) return { error: "Revisa las horas: deben ser como 09:00." };
+    if (abierto && abre >= cierra) return { error: "La hora de cierre debe ser después de la de apertura." };
+    const conDescanso = HORA.test(di) && HORA.test(df);
+    if (conDescanso && di >= df) return { error: "El fin del descanso debe ser después del inicio." };
+    filas.push({
+      dia_semana: d,
+      abierto,
+      abre,
+      cierra,
+      descanso_inicio: conDescanso ? di : null,
+      descanso_fin: conDescanso ? df : null,
+    });
+  }
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("horario").upsert(filas);
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: "Horario guardado." };
+}
+
+export async function guardarLimpieza(_p: Resultado, formData: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const minutos = Number(formData.get("minutos"));
+  if (!Number.isInteger(minutos) || minutos < 0 || minutos > 120)
+    return { error: "Elige un número de minutos entre 0 y 120." };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("ajustes").update({ minutos_limpieza: minutos }).eq("id", 1);
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: `Guardado. Entre cita y cita se dejarán ${minutos} minutos.` };
+}
+
+export async function bloquearDia(_p: Resultado, formData: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const fecha = String(formData.get("fecha") ?? "");
+  const motivo = String(formData.get("motivo") ?? "").trim() || null;
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha)) return { error: "Elige un día." };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("dias_bloqueados").upsert({ fecha, motivo });
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: "Día bloqueado." };
+}
+
+export async function desbloquearDia(fecha: string): Promise<Resultado> {
+  await exigirAdmin();
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("dias_bloqueados").delete().eq("fecha", fecha);
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: "Día desbloqueado." };
+}

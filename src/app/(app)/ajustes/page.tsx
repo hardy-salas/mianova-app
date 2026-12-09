@@ -1,6 +1,8 @@
 import { exigirAdmin, obtenerMinutosInactividad, type Perfil } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
-import { fechaCorta } from "@/lib/fechas";
+import { diaISO, fechaCorta, isoADmy } from "@/lib/fechas";
+import { obtenerHorario, obtenerMinutosLimpieza } from "@/lib/agenda";
+import { BotonDesbloquear, FormBloquear, FormHorario, FormLimpieza } from "./FormAgenda";
 import { Encabezado } from "@/components/Encabezado";
 import { AccionesUsuaria, FormularioEmpleada, FormularioInactividad } from "./Formularios";
 
@@ -15,6 +17,14 @@ export default async function Ajustes() {
     .order("creado_en");
   const usuarias = (data ?? []) as (Perfil & { creado_en: string })[];
   const minutos = await obtenerMinutosInactividad();
+  const horario = [...(await obtenerHorario()).values()];
+  const limpieza = await obtenerMinutosLimpieza();
+  const { data: bloq } = await supabase
+    .from("dias_bloqueados")
+    .select("fecha, motivo")
+    .gte("fecha", diaISO(new Date()))
+    .order("fecha");
+  const bloqueados = (bloq ?? []) as { fecha: string; motivo: string | null }[];
 
   return (
     <>
@@ -45,6 +55,34 @@ export default async function Ajustes() {
           <h3 className="etiqueta mb-4 text-bronce">Nueva empleada</h3>
           <FormularioEmpleada />
         </div>
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Horario de atención</h2>
+        <p className="mt-1 mb-5 text-taupe">La agenda solo deja reservar dentro de este horario.</p>
+        <FormHorario dias={horario} />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Días bloqueados</h2>
+        <p className="mt-1 mb-5 text-taupe">Feriados, vacaciones o días en que no se atiende.</p>
+        {bloqueados.length > 0 && (
+          <ul className="mb-5 divide-y divide-beige">
+            {bloqueados.map((b) => (
+              <li key={b.fecha} className="flex items-center justify-between gap-3 py-3">
+                <span>{isoADmy(b.fecha)}{b.motivo ? ` · ${b.motivo}` : ""}</span>
+                <BotonDesbloquear fecha={b.fecha} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <FormBloquear />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Tiempo de limpieza</h2>
+        <p className="mt-1 mb-5 text-taupe">Minutos que la cabina queda libre después de cada cita.</p>
+        <FormLimpieza minutos={limpieza} />
       </section>
 
       <section className="tarjeta p-6">
