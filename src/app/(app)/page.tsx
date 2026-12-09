@@ -3,6 +3,8 @@ import { exigirSesion } from "@/lib/auth";
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { rangoMes, diaISO, fechaCorta, fechaLarga, horaCorta, isoADmy, limaADate, saludo, sumarDias } from "@/lib/fechas";
 import { mensajeRecordatorio } from "@/lib/agenda";
+import { obtenerInventario } from "@/lib/inventario";
+import { seguimientosPendientes } from "@/lib/seguimiento";
 import { type EstadoCita, soles } from "@/lib/formato";
 import { Encabezado } from "@/components/Encabezado";
 import { BotonWhatsApp, Insignia } from "@/components/ui";
@@ -85,6 +87,7 @@ export default async function Inicio() {
     supabase.from("clientas").select("id, nombre, telefono, fecha_nacimiento").not("fecha_nacimiento", "is", null),
   ]);
   const citas = (dc ?? []) as unknown as Cita[];
+  const [{ bajos, cartuchosBajos }, seguimientos] = await Promise.all([obtenerInventario(), seguimientosPendientes()]);
   const deHoy = citas.filter((c) => diaISO(new Date(c.inicio)) === hoy);
   const deManana = citas.filter((c) => diaISO(new Date(c.inicio)) === manana);
 
@@ -149,11 +152,37 @@ export default async function Inicio() {
             </ul>
           )}
         </Tarjeta>
-        <Tarjeta titulo="Próximamente">
-          <ul className="space-y-2 text-taupe">
-            <li>Stock bajo de productos</li>
-            <li>Seguimientos pendientes</li>
-          </ul>
+        <Tarjeta titulo="Avisos">
+          {bajos.length === 0 && cartuchosBajos.length === 0 && seguimientos.length === 0 ? (
+            <p className="text-[#4f5d43]">Todo en orden ✓</p>
+          ) : (
+            <ul className="space-y-3">
+              {(bajos.length > 0 || cartuchosBajos.length > 0) && (
+                <li>
+                  <Link href="/inventario" className="flex items-center justify-between gap-3">
+                    <span>
+                      <span className="text-alerta">Stock bajo</span>
+                      <span className="block text-sm text-taupe">
+                        {[...bajos.map((b) => b.nombre), ...cartuchosBajos.map((c) => `Cartucho ${c.nombre}`)].slice(0, 4).join(", ")}
+                      </span>
+                    </span>
+                    <span className="titulo text-2xl text-alerta">{bajos.length + cartuchosBajos.length}</span>
+                  </Link>
+                </li>
+              )}
+              {seguimientos.length > 0 && (
+                <li>
+                  <Link href="/seguimiento" className="flex items-center justify-between gap-3">
+                    <span>
+                      Seguimientos pendientes
+                      <span className="block text-sm text-taupe">Mensajes de WhatsApp ya escritos</span>
+                    </span>
+                    <span className="titulo text-2xl text-bronce">{seguimientos.length}</span>
+                  </Link>
+                </li>
+              )}
+            </ul>
+          )}
         </Tarjeta>
 
         {/* Solo se genera en el servidor para Hardy: la empleada nunca recibe este bloque */}

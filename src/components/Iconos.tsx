@@ -84,3 +84,14 @@ export const IconoCalculadora = ({ className }: P) => (
     <path d="M8.5 7.5h7M9 12h.01M12 12h.01M15 12h.01M9 15.5h.01M12 15.5h.01M15 15.5h.01" strokeWidth="2" />
   </svg>
 );
+export const IconoInventario = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M9 3.5h6v3l1.5 2v11a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-11L9 6.5Z" />
+    <path d="M9 6.5h6M7.5 12h9" />
+  </svg>
+);
+export const IconoSeguimiento = ({ className }: P) => (
+  <svg {...base} className={className}>
+    <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
+  </svg>
+);

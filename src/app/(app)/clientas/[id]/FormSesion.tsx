@@ -8,10 +8,12 @@ export function FormSesion({
   clientaId,
   servicios,
   hoy,
+  cartuchos = [],
 }: {
   clientaId: string;
   servicios: { id: string; nombre: string }[];
   hoy: string;
+  cartuchos?: { id: string; texto: string }[];
 }) {
   const [abierto, setAbierto] = useState(false);
   const [r, accion, enviando] = useActionState<Resultado, FormData>(async (previo, datos) => {
@@ -43,6 +45,14 @@ export function FormSesion({
       <Campo etiqueta="Zona"><input name="zona" className="campo" /></Campo>
       <Campo etiqueta="Profundidad (mm)"><input name="profundidad" className="campo" placeholder="1.5 / 3.0 / 4.5" /></Campo>
       <Campo etiqueta="Número de disparos"><input name="disparos" type="number" min={0} inputMode="numeric" className="campo" /></Campo>
+      {cartuchos.length > 0 && (
+        <Campo etiqueta="Cartucho HIFU usado (descuenta los disparos)">
+          <select name="cartucho_id" className="campo" defaultValue="">
+            <option value="">— Ninguno —</option>
+            {cartuchos.map((c) => <option key={c.id} value={c.id}>{c.texto}</option>)}
+          </select>
+        </Campo>
+      )}
       <Campo etiqueta="Otros parámetros"><input name="parametros" className="campo" placeholder="Energía, cartucho…" /></Campo>
       <Campo etiqueta="Observaciones" className="md:col-span-2">
         <textarea name="observaciones" rows={3} className="campo py-3" />

@@ -84,12 +84,14 @@ export async function guardarSesion(_p: Resultado, f: FormData): Promise<Resulta
     zona: txt(f, "zona"),
     profundidad: txt(f, "profundidad"),
     disparos,
+    cartucho_id: txt(f, "cartucho_id"),
     parametros: txt(f, "parametros"),
     observaciones: txt(f, "observaciones"),
     creado_por: yo.id,
   });
   if (error) return { error: error.message };
   revalidatePath(`/clientas/${clienta_id}`);
+  revalidatePath("/inventario");
   return { ok: "Sesión guardada en el historial." };
 }
 

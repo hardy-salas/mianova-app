@@ -5,11 +5,11 @@ import { usePathname } from "next/navigation";
 import { IconoMas } from "./Iconos";
 import { ENLACES } from "./enlaces";
 
-const MAS = { href: "/mas", texto: "Más", Icono: IconoMas, soloAdmin: true, principal: true };
+const MAS = { href: "/mas", texto: "Más", Icono: IconoMas, soloAdmin: false, principal: true };
 
 function useEnlaces(esAdmin: boolean, movil = false) {
   const ruta = usePathname();
-  const lista = movil ? [...ENLACES.filter((e) => e.principal), ...(esAdmin ? [MAS] : [])] : ENLACES;
+  const lista = movil ? [...ENLACES.filter((e) => e.principal), MAS] : ENLACES;
   return lista.filter((e) => esAdmin || !e.soloAdmin).map((e) => ({
     ...e,
     activo:

@@ -2,6 +2,7 @@ import { exigirAdmin, obtenerMinutosInactividad, type Perfil } from "@/lib/auth"
 import { crearClienteServidor } from "@/lib/supabase/server";
 import { diaISO, fechaCorta, isoADmy } from "@/lib/fechas";
 import { obtenerHorario, obtenerMinutosLimpieza } from "@/lib/agenda";
+import { FormMesesInactiva, ListaCategorias, ListaMetodos } from "./FormListas";
 import { BotonDesbloquear, FormBloquear, FormHorario, FormLimpieza } from "./FormAgenda";
 import { Encabezado } from "@/components/Encabezado";
 import { AccionesUsuaria, FormularioEmpleada, FormularioInactividad } from "./Formularios";
@@ -25,6 +26,11 @@ export default async function Ajustes() {
     .gte("fecha", diaISO(new Date()))
     .order("fecha");
   const bloqueados = (bloq ?? []) as { fecha: string; motivo: string | null }[];
+  const [{ data: metodos }, { data: categorias }, { data: aj }] = await Promise.all([
+    supabase.from("metodos_pago").select("id, nombre, activo").order("orden").order("nombre"),
+    supabase.from("categorias_gasto").select("id, nombre, tipo, activo").order("nombre"),
+    supabase.from("ajustes").select("meses_inactiva").eq("id", 1).maybeSingle(),
+  ]);
 
   return (
     <>
@@ -83,6 +89,33 @@ export default async function Ajustes() {
         <h2 className="titulo text-2xl">Tiempo de limpieza</h2>
         <p className="mt-1 mb-5 text-taupe">Minutos que la cabina queda libre después de cada cita.</p>
         <FormLimpieza minutos={limpieza} />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Métodos de pago</h2>
+        <p className="mt-1 mb-5 text-taupe">Los que aparecen al registrar un cobro. Toca para ocultar o volver a usar.</p>
+        <ListaMetodos metodos={metodos ?? []} />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Categorías de gastos</h2>
+        <p className="mt-1 mb-5 text-taupe">Para ordenar los gastos fijos y variables.</p>
+        <ListaCategorias categorias={categorias ?? []} />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Clientas que hace tiempo que no vienen</h2>
+        <p className="mt-1 mb-5 text-taupe">En Seguimiento avisaremos de las clientas que lleven este tiempo sin venir.</p>
+        <FormMesesInactiva meses={aj?.meses_inactiva ?? 4} />
+      </section>
+
+      <section className="tarjeta mb-6 p-6">
+        <h2 className="titulo text-2xl">Copia de seguridad</h2>
+        <p className="mt-1 mb-5 text-taupe">
+          Descarga un archivo con todos los datos (clientas, citas, cobros, gastos, inventario…). Guárdalo en un lugar seguro,
+          por ejemplo una vez al mes. Las fotos y documentos siguen guardados en Supabase.
+        </p>
+        <a href="/ajustes/copia" className="boton-principal inline-block" download>Descargar copia de seguridad</a>
       </section>
 
       <section className="tarjeta p-6">

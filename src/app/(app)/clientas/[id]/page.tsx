@@ -41,10 +41,11 @@ export default async function FichaClienta({ params }: PageProps<"/clientas/[id]
     supabase.from("citas").select("id, inicio, estado, servicios(nombre)").eq("clienta_id", id).order("inicio", { ascending: false }).limit(20),
     supabase.from("servicios").select("id, nombre").eq("activo", true).order("nombre"),
   ]);
-  const [bonos, metodos, { data: tipos }] = await Promise.all([
+  const [bonos, metodos, { data: tipos }, { data: cartuchos }] = await Promise.all([
     bonosDeClienta(id),
     obtenerMetodos(),
     supabase.from("bonos_tipos").select("id, nombre, sesiones, precio").eq("activo", true).order("nombre"),
+    supabase.from("cartuchos").select("id, nombre, disparos_totales, disparos_usados").eq("activo", true).order("fecha_alta"),
   ]);
   const nombresMetodos = metodos.filter((m) => m.activo).map((m) => m.nombre);
 
@@ -191,7 +192,12 @@ export default async function FichaClienta({ params }: PageProps<"/clientas/[id]
       <section className="tarjeta mt-6 p-6">
         <h2 className="titulo mb-1 text-2xl">Historial de sesiones</h2>
         <p className="mb-4 text-taupe">Zona, profundidad, disparos y observaciones de cada sesión, con sus fotos de antes y después.</p>
-        <FormSesion clientaId={c.id} servicios={servicios ?? []} hoy={diaISO(new Date())} />
+        <FormSesion
+          clientaId={c.id}
+          servicios={servicios ?? []}
+          hoy={diaISO(new Date())}
+          cartuchos={(cartuchos ?? []).map((k) => ({ id: k.id, texto: `${k.nombre} · quedan ${k.disparos_totales - k.disparos_usados} disparos` }))}
+        />
         <div className="mt-6 space-y-5">
           {!sesiones?.length && <Vacio>Aún no hay sesiones anotadas.</Vacio>}
           {sesiones?.map((s) => {

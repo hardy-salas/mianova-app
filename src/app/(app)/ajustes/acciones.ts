@@ -142,3 +142,56 @@ export async function desbloquearDia(fecha: string): Promise<Resultado> {
   revalidatePath("/", "layout");
   return { ok: "Día desbloqueado." };
 }
+
+export async function anadirMetodo(_p: Resultado, f: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const nombre = String(f.get("nombre") ?? "").trim();
+  if (!nombre) return { error: "Escribe el nombre." };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("metodos_pago").insert({ nombre, orden: 99 });
+  if (error) return { error: error.code === "23505" ? "Ese método ya existe." : error.message };
+  revalidatePath("/ajustes");
+  return { ok: "Método añadido." };
+}
+
+export async function alternarMetodo(id: number, activo: boolean): Promise<Resultado> {
+  await exigirAdmin();
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("metodos_pago").update({ activo }).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/ajustes");
+  return { ok: "Guardado." };
+}
+
+export async function anadirCategoria(_p: Resultado, f: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const nombre = String(f.get("nombre") ?? "").trim();
+  const tipo = String(f.get("tipo") ?? "");
+  if (!nombre) return { error: "Escribe el nombre." };
+  if (!["fijo", "variable"].includes(tipo)) return { error: "Elige si es fijo o variable." };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("categorias_gasto").insert({ nombre, tipo });
+  if (error) return { error: error.code === "23505" ? "Esa categoría ya existe." : error.message };
+  revalidatePath("/ajustes");
+  return { ok: "Categoría añadida." };
+}
+
+export async function alternarCategoria(id: number, activo: boolean): Promise<Resultado> {
+  await exigirAdmin();
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("categorias_gasto").update({ activo }).eq("id", id);
+  if (error) return { error: error.message };
+  revalidatePath("/ajustes");
+  return { ok: "Guardado." };
+}
+
+export async function guardarMesesInactiva(_p: Resultado, f: FormData): Promise<Resultado> {
+  await exigirAdmin();
+  const meses = Number(f.get("meses"));
+  if (!Number.isInteger(meses) || meses < 1 || meses > 24) return { error: "Elige entre 1 y 24 meses." };
+  const supabase = await crearClienteServidor();
+  const { error } = await supabase.from("ajustes").update({ meses_inactiva: meses }).eq("id", 1);
+  if (error) return { error: error.message };
+  revalidatePath("/", "layout");
+  return { ok: `Guardado. Avisaremos de las clientas que lleven ${meses} meses sin venir.` };
+}
